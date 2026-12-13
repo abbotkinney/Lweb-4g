@@ -1,0 +1,10 @@
+#!/usr/sbin/nft -f
+# Draft policy only. Review interface direction and local-vs-forwarded traffic
+# on the target host before applying; this file is not auto-installed.
+table inet lora_n6_guard {
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    iifname "ogstun" udp dport { 9150, 9151 } accept
+    iifname "ogstun" ip protocol icmp icmp type echo-request limit rate 1/second accept
+  }
+}
